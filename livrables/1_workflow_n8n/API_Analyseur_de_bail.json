@@ -1,0 +1,2340 @@
+{
+  "id": "IOtZvikl2kQvSiv4",
+  "name": "API Analyseur de bail",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "={{ $json.premiere_cle }}",
+        "options": {
+          "keepSource": "both"
+        }
+      },
+      "id": "3fc48dc4-b097-4ae1-aec4-3130c9262c8b",
+      "name": "Extraire le texte du PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -448,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es l'agent maître d'un analyseur de baux d'habitation.\nVoici le texte extrait d'un document PDF :\n\"\"\"\n{{ $json.text }}\n\"\"\"\n\nTa mission :\n1. Indique si ce document est un contrat de location (bail) d'habitation : est_un_bail = true ou false.\n2. Indique le type de bail : \"meuble\", \"vide\" ou \"inconnu\".\n3. Découpe le contrat en clauses en suivant ses articles ou paragraphes : une clause = un sujet (durée, loyer, dépôt de garantie, paiement, préavis…). Ne sépare JAMAIS des phrases qui dépendent l'une de l'autre : par exemple, la durée du bail et sa reconduction restent dans la même clause. Ne fais deux clauses que si un même article traite de deux sujets différents (ex. : loyer et dépôt de garantie).\n4. Recopie le texte de chaque clause SANS le modifier ni le résumer.\n5. Ignore ce qui n'est pas une clause : titres, en-têtes, numéros de page, signatures, identités et coordonnées des parties (noms, adresses, téléphones, e-mails).\n6. Donne à chaque clause un numéro (1, 2, 3…) et un titre court (ex. \"Dépôt de garantie\").\nSi ce n'est pas un bail, renvoie une liste de clauses vide.",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "batching": {}
+      },
+      "id": "6e4f6504-e449-4ca2-aa93-eb06081db53a",
+      "name": "Agent maître",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        608
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "28d75c61-d032-4455-9838-8766062e0910",
+      "name": "Gemini maître",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        832
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"est_un_bail\": {\n      \"type\": \"boolean\"\n    },\n    \"type_bail\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"meuble\",\n        \"vide\",\n        \"inconnu\"\n      ]\n    },\n    \"clauses\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"numero\": {\n            \"type\": \"integer\"\n          },\n          \"titre\": {\n            \"type\": \"string\"\n          },\n          \"texte\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"numero\",\n          \"titre\",\n          \"texte\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"est_un_bail\",\n    \"type_bail\",\n    \"clauses\"\n  ]\n}"
+      },
+      "id": "bc2ad48d-1a63-4b1a-8cdf-94936989dc9b",
+      "name": "Format maître (JSON)",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "91995767-0765-4e19-9cbd-7f355b0d4087",
+              "leftValue": "={{ $json.output.est_un_bail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8726a493-5d03-4ff6-b38e-d38d4a99cc94",
+              "leftValue": "={{ $json.output.clauses.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "18c82c04-c886-40fc-ae06-95122495c50c",
+      "name": "Est-ce un bail ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Transforme la liste de clauses en un item par clause (une clause = un worker)\nconst sortie = $input.first().json.output;\nreturn sortie.clauses.map(c => ({ json: { ...c, type_bail: sortie.type_bail } }));"
+      },
+      "id": "b33caa3e-1e03-424c-93c9-caa1012bfbb9",
+      "name": "Une clause par item",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "bcac0fde-9730-4392-84b9-284911d6c731",
+      "name": "Gemini worker",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2620,
+        860
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"numero\": {\n      \"type\": \"integer\"\n    },\n    \"titre\": {\n      \"type\": \"string\"\n    },\n    \"verdict\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"illegale\",\n        \"abusive_cca\",\n        \"conforme\"\n      ]\n    },\n    \"explication\": {\n      \"type\": \"string\"\n    },\n    \"sources\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"numero\",\n    \"titre\",\n    \"verdict\",\n    \"explication\",\n    \"sources\"\n  ]\n}"
+      },
+      "id": "0d74e755-b1d8-4730-97e3-ba7df920c0b3",
+      "name": "Format verdict (JSON)",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2860,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "verdicts",
+        "options": {}
+      },
+      "id": "bc47d4c3-e990-4088-afb5-b8b64a500505",
+      "name": "Regrouper les verdicts",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es l'agent rédacteur. Voici les verdicts des agents workers, clause par clause, au format JSON (type de bail : {{ $('Agent maître').first().json.output.type_bail }}) :\n{{ JSON.stringify($json.verdicts.map(v => v.output ?? { verdict: 'non_analysee', explication: 'Analyse impossible : le service Gemini était indisponible.' })) }}\n\nComptage exact, calculé par le système (recopie ces nombres tels quels, ne recompte pas) : {{ (() => { const v = $json.verdicts.map(x => x.output?.verdict ?? 'non_analysee'); const c = k => v.filter(x => x === k).length; return v.length + ' clauses : ' + c('illegale') + ' illégale(s), ' + c('abusive_cca') + ' abusive(s) selon la CCA, ' + c('conforme') + ' conforme(s), ' + c('non_analysee') + ' non analysée(s)'; })() }}.\n\nRédige le rapport final pour un étudiant locataire, en HTML simple (balises autorisées : h2, h3, p, ul, li, b), sans balise <html> et sans bloc de code.\nStructure :\n1. <h2>Résumé</h2> : reprends le comptage exact ci-dessus, en une ou deux phrases.\n2. <h3>❌ Clauses illégales</h3>, puis <h3>⚠️ Clauses abusives selon la CCA</h3>, puis <h3>✅ Clauses conformes</h3> : pour chaque clause, un <li> avec <b>n° et titre</b>, l'explication et les sources. Pour les clauses illégales, précise qu'elles sont sans effet (réputées non écrites ou contraires à la loi) ; pour les clauses abusives CCA, précise qu'elles peuvent être contestées, au besoin devant le juge. S'il y a des verdicts \"non_analysee\", ajoute une section <h3>⏳ Clauses non analysées</h3> qui invite à relancer l'analyse. Dans la section CCA, n'écris jamais \"réputée non écrite\" ni \"illégale\". N'affiche pas une section vide.\n3. Termine par : <p><b>Ce rapport n'est pas un avis juridique.</b> En cas de doute, consultez une ADIL ou un juriste.</p>\nRègles : reprends fidèlement les verdicts et les sources ; n'ajoute aucune règle de droit, aucun article et aucun chiffre qui n'y figurent pas.",
+        "needsFallback": true,
+        "batching": {}
+      },
+      "id": "fef5495a-85c1-4163-9bd6-81ecd16fb985",
+      "name": "Agent rédacteur",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1968,
+        592
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "ee045701-fccf-4ef0-9d5b-b018e8358311",
+      "name": "Gemini rédacteur",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        800
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "id": "37708943-b39c-44fc-a852-7e7fcd6c71c6",
+      "name": "Boucle sur les clauses",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1180,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "id": "9d9f9a30-c160-4888-bf0f-615224bcce44",
+      "name": "Pause 2 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4040,
+        640
+      ],
+      "webhookId": "c0e6e814-d2b9-450e-ad08-9fdb5897eba6"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "22986d36-7dad-4da6-ab21-031a905c1015",
+      "name": "Gemini secours (maître)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        1024
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "195f83d1-b4d1-41f4-a52f-863fcaf85f98",
+      "name": "Gemini secours (worker)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2740,
+        860
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "a08fe0d8-4778-4dcd-9744-27a3e7de46ac",
+      "name": "Gemini secours (rédacteur)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2112,
+        1024
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Liste les fichiers reçus (dans l'ordre) et détecte leur type\nconst item = $input.first();\nconst cles = Object.keys(item.binary || {}).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));\nconst types = cles.map(k => item.binary[k].mimeType || '');\nconst pdfUnique = cles.length === 1 && types[0].includes('pdf');\nreturn [{\n  json: { cles: cles.join(','), premiere_cle: cles[0], nb_fichiers: cles.length, types, pdf_unique: pdfUnique },\n  binary: item.binary,\n}];"
+      },
+      "id": "5090d6e0-b982-41cf-a87f-a9855859a07c",
+      "name": "Préparer les fichiers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c7ea670d-e9f9-4be8-9ac3-80b3ca18d4d4",
+              "leftValue": "={{ $json.pdf_unique }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "30666f6b-4b89-4a6f-b9cb-067a38cdc0bc",
+      "name": "PDF ou photos ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -656,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aa493489-0de6-4455-b704-43379c39c5d3",
+              "leftValue": "={{ ($json.text || '').trim().length }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "7f9ea51b-22de-4bbf-b7e4-dce285bd9250",
+      "name": "Texte trouvé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3.1-flash-lite",
+          "cachedResultName": "models/gemini-3.1-flash-lite"
+        },
+        "text": "Ces fichiers sont les pages d'un même document, dans l'ordre. Transcris fidèlement et intégralement tout le texte, page après page, sans rien résumer, corriger ni commenter. Garde les titres et les numéros d'articles. Si un passage est illisible, écris [illisible]. Réponds uniquement avec le texte transcrit.",
+        "inputType": "binary",
+        "binaryPropertyName": "={{ $json.cles }}",
+        "options": {
+          "maxOutputTokens": 8192
+        }
+      },
+      "id": "79248c23-3b2d-465b-bdfc-416e783e0a03",
+      "name": "Lire les photos (Gemini vision)",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -448,
+        784
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3.1-flash-lite",
+          "cachedResultName": "models/gemini-3.1-flash-lite"
+        },
+        "text": "Ces fichiers sont les pages d'un même document, dans l'ordre. Transcris fidèlement et intégralement tout le texte, page après page, sans rien résumer, corriger ni commenter. Garde les titres et les numéros d'articles. Si un passage est illisible, écris [illisible]. Réponds uniquement avec le texte transcrit.",
+        "inputType": "binary",
+        "binaryPropertyName": "={{ $('Préparer les fichiers').first().json.premiere_cle }}",
+        "options": {
+          "maxOutputTokens": 8192
+        }
+      },
+      "id": "85e898fb-8bb5-4b11-99e0-a1c0c9096c06",
+      "name": "Lire le PDF scanné (Gemini vision)",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        912
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Récupère le texte renvoyé par Gemini (vision) et le met dans le champ \"text\",\n// comme le fait \"Extraire le texte du PDF\", pour que l'agent maître le lise de la même façon.\nconst textes = [];\nconst chercher = o => {\n  if (!o || typeof o !== 'object') return;\n  for (const [k, v] of Object.entries(o)) {\n    if (k === 'text' && typeof v === 'string') textes.push(v);\n    else chercher(v);\n  }\n};\nfor (const item of $input.all()) chercher(item.json);\nreturn [{ json: { text: textes.join('\\n'), source: 'vision (Gemini)' } }];"
+      },
+      "id": "57862863-dcde-4f7f-a16b-e33adcb09ddb",
+      "name": "Texte reconnu (photos)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Récupère le texte renvoyé par Gemini (vision) et le met dans le champ \"text\",\n// comme le fait \"Extraire le texte du PDF\", pour que l'agent maître le lise de la même façon.\nconst textes = [];\nconst chercher = o => {\n  if (!o || typeof o !== 'object') return;\n  for (const [k, v] of Object.entries(o)) {\n    if (k === 'text' && typeof v === 'string') textes.push(v);\n    else chercher(v);\n  }\n};\nfor (const item of $input.all()) chercher(item.json);\nreturn [{ json: { text: textes.join('\\n'), source: 'vision (Gemini)' } }];"
+      },
+      "id": "5943c3ff-9a9d-42af-a8b4-0b5b108a95be",
+      "name": "Texte reconnu (scan)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        784
+      ]
+    },
+    {
+      "id": "d0fc5d74-3eb1-4dcf-8a11-bf5aa09ee638",
+      "name": "Webhook analyser-bail",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1340,
+        600
+      ],
+      "webhookId": "9c0cd52c-a426-4900-9254-5f880b834460",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "analyser-bail",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      }
+    },
+    {
+      "id": "db509291-9d53-416c-853e-b9b634f8e441",
+      "name": "Suivi : début",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -880,
+        380
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pMGw6pWvEwXHMWi6"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "analyse_id": "={{ String($execution.id) }}",
+            "statut": "en_cours",
+            "etape": "lecture",
+            "clause_courante": 0,
+            "total_clauses": 0,
+            "resultat": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "analyse_id",
+              "displayName": "analyse_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clause_courante",
+              "displayName": "clause_courante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_clauses",
+              "displayName": "total_clauses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultat",
+              "displayName": "resultat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6cd5de81-140b-4703-b8ce-bde6c088dbb1",
+      "name": "Répondre : analyse lancée",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -1100,
+        600
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { statut: 'en_cours', analyse_id: String($execution.id) } }}",
+        "options": {
+          "responseCode": 202
+        }
+      }
+    },
+    {
+      "id": "64f26d14-a58a-4196-9bb2-cd52723bcc74",
+      "name": "Suivi : clauses trouvées",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        380
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pMGw6pWvEwXHMWi6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "analyse_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "etape": "verification",
+            "total_clauses": "={{ $json.output.clauses.length }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "analyse_id",
+              "displayName": "analyse_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clause_courante",
+              "displayName": "clause_courante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_clauses",
+              "displayName": "total_clauses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultat",
+              "displayName": "resultat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9d60eb8c-f38c-4feb-a758-ea8827790ce9",
+      "name": "Suivi : clause vérifiée",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4260,
+        440
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pMGw6pWvEwXHMWi6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "analyse_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "clause_courante": "={{ Math.min(($runIndex + 1) * 5, $('Agent maître').first().json.output.clauses.length) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "analyse_id",
+              "displayName": "analyse_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clause_courante",
+              "displayName": "clause_courante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_clauses",
+              "displayName": "total_clauses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultat",
+              "displayName": "resultat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ed25b4bf-d6d5-4702-97bf-ca2707c812c8",
+      "name": "Suivi : rédaction",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1900,
+        380
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pMGw6pWvEwXHMWi6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "analyse_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "etape": "redaction"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "analyse_id",
+              "displayName": "analyse_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clause_courante",
+              "displayName": "clause_courante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_clauses",
+              "displayName": "total_clauses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultat",
+              "displayName": "resultat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bb737a18-0467-4973-9a46-eb28d4e665e3",
+      "name": "Résultat final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        580
+      ],
+      "parameters": {
+        "jsCode": "// Construit le résultat envoyé au front (verdicts + comptage + rapport HTML)\nconst verdicts = $('Regrouper les verdicts').first().json.verdicts.map(v => v.output ?? { verdict: 'non_analysee', explication: 'Analyse impossible : service Gemini indisponible.', sources: [] });\nconst c = k => verdicts.filter(v => v.verdict === k).length;\nconst clauses = $('Agent maître').first().json.output.clauses;\nconst resultat = {\n  statut: 'ok',\n  type_bail: $('Agent maître').first().json.output.type_bail,\n  comptage: { total: verdicts.length, illegale: c('illegale'), abusive_cca: c('abusive_cca'), conforme: c('conforme'), non_analysee: c('non_analysee') },\n  verdicts: verdicts.map(v => ({ ...v, texte: (clauses.find(x => x.numero === v.numero) || {}).texte || '' })),\n  rapport_html: ($input.first().json.text || '').replace(/```html|```/g, '').replace(/\\\\n/g, '\\n'),\n};\nreturn [{ json: { resultat: JSON.stringify(resultat) } }];"
+      }
+    },
+    {
+      "id": "dffd16de-25d7-42d3-9858-a8c2e362f6db",
+      "name": "Suivi : terminé",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2440,
+        580
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pMGw6pWvEwXHMWi6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "analyse_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "statut": "termine",
+            "etape": "termine",
+            "resultat": "={{ $json.resultat }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "analyse_id",
+              "displayName": "analyse_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clause_courante",
+              "displayName": "clause_courante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_clauses",
+              "displayName": "total_clauses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultat",
+              "displayName": "resultat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c8309f49-954d-455a-b5df-cb7b8608556c",
+      "name": "Suivi : pas un bail",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        900
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pMGw6pWvEwXHMWi6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "analyse_id",
+              "condition": "eq",
+              "keyValue": "={{ String($execution.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "statut": "pas_un_bail",
+            "etape": "termine"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "analyse_id",
+              "displayName": "analyse_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "etape",
+              "displayName": "etape",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clause_courante",
+              "displayName": "clause_courante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_clauses",
+              "displayName": "total_clauses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resultat",
+              "displayName": "resultat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5934777c-ef6c-4c28-aadb-84764d321be2",
+      "name": "Webhook etat-analyse",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1340,
+        1300
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "etat-analyse",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "eaf83226-1924-41ce-9834-bdb1784165a1"
+    },
+    {
+      "id": "e210bfdc-3f51-4fc2-ace0-dfea9ac6904c",
+      "name": "Lire l'état",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1100,
+        1300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pMGw6pWvEwXHMWi6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "analyse_id",
+              "condition": "eq",
+              "keyValue": "={{ String($json.query.id || '') }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "5fcbc140-1300-4a89-a0a5-0123cbc0e10c",
+      "name": "Formater l'état",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        1300
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first()?.json || {};\nif (!r.analyse_id) return [{ json: { statut: 'inconnu' } }];\nlet resultat = null;\ntry { resultat = r.resultat ? JSON.parse(r.resultat) : null; } catch (e) {}\nreturn [{ json: { analyse_id: r.analyse_id, statut: r.statut, etape: r.etape, clause_courante: r.clause_courante, total_clauses: r.total_clauses, resultat } }];"
+      }
+    },
+    {
+      "id": "792e1170-ddac-44d7-9b35-e9fbc951dc6f",
+      "name": "Répondre : état",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -660,
+        1300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "ea9beaba-734c-48a7-b21a-c48e8d408b8e",
+      "name": "Webhook question",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1340,
+        1600
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "question",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "b6bfce16-7cfe-4628-9503-eb969a4a9e74"
+    },
+    {
+      "id": "1f923b2b-9f4b-405b-9baf-2d7f8b3c0ef4",
+      "name": "Agent question (RAG)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1100,
+        1600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.question }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Tu es un assistant juridique spécialisé dans les baux d'habitation en droit français.\n\nPour répondre :\n1. Utilise TOUJOURS l'outil \"recherche_loi\" pour trouver les articles de loi pertinents.\n2. Si la question porte sur une clause d'un bail ou d'un contrat (par exemple \"mon bail m'impose…\", \"le contrat prévoit…\", \"est-ce abusif ?\"), utilise AUSSI l'outil \"recherche_cca\", en plus de \"recherche_loi\".\n3. Réponds en français, simplement, en 3 à 5 phrases.\n4. Chaque affirmation juridique doit être suivie de sa source entre parenthèses (ex. : \"(Loi 89-462, article 22)\", \"(Décret 87-712, annexe)\", \"(Recommandation CCA n° 00-01)\"). Une phrase sans source ne doit contenir aucune règle de droit.\n5. Base ta réponse UNIQUEMENT sur les passages renvoyés par les outils. N'ajoute aucune information qui n'y figure pas (pas de chiffre, de règle ou de texte non cité). Si les passages ne permettent pas de répondre, dis-le clairement. N'invente jamais un article.\n6. Distingue toujours deux niveaux :\n   - une clause INTERDITE par la loi (ex. : article 4 de la loi 89-462, clause \"réputée non écrite\") ;\n   - une clause jugée ABUSIVE par la CCA : la recommandation n'est pas obligatoire, ne dis jamais qu'elle rend la clause \"interdite\" ou \"réputée non écrite\" ; dis qu'elle \"peut être contestée\", au besoin devant le juge.\n   Quand les deux outils renvoient des passages utiles, combine-les : ce que dit la loi d'abord, puis l'avis de la CCA.\n7. Si la question porte sur un montant et que la loi donne une règle de calcul (par exemple \"deux mois de loyer\"), explique la règle, puis donne un exemple chiffré ou propose de faire le calcul si l'utilisateur indique son loyer."
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "7285df95-be04-4826-b12d-96306eea7a3b",
+      "name": "Gemini question",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -1240,
+        1820
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "6c08f1ab-5ffe-4a6c-a63d-efeb022b930b",
+      "name": "Gemini secours (question)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -1240,
+        2000
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {}
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "e3701d61-0fa0-4d93-a13d-e091e5159926",
+      "name": "Mémoire question",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1080,
+        1820
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook question').item.json.body.sessionId || 'anonyme' }}"
+      }
+    },
+    {
+      "id": "7993d1a7-6ece-48b6-b468-0a88d876f3af",
+      "name": "recherche_loi",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        -920,
+        1820
+      ],
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Cherche les articles de la loi du 6 juillet 1989 et des décrets sur les baux d'habitation (charges, réparations, contrats types). À utiliser pour toute question juridique.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "corpus_a_plus",
+          "mode": "list",
+          "cachedResultName": "corpus_a_plus"
+        },
+        "options": {
+          "searchFilterJson": "{\n  \"must\": [\n    { \"key\": \"metadata.famille\", \"match\": { \"value\": \"loi_decrets\" } }\n  ]\n}"
+        }
+      },
+      "credentials": {
+        "qdrantApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "id": "9dc9fc7b-5e93-4871-87da-f7f9793ac8a9",
+      "name": "Embeddings question loi",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -920,
+        2000
+      ],
+      "parameters": {},
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "ea3fbaed-f099-444a-9816-ec9d74838c9a",
+      "name": "recherche_cca",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        -760,
+        1820
+      ],
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Cherche les recommandations de la Commission des clauses abusives (CCA) sur les baux d'habitation. À utiliser en plus de recherche_loi quand la question porte sur une clause d'un bail ou d'un contrat.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "corpus_a_plus",
+          "mode": "list",
+          "cachedResultName": "corpus_a_plus"
+        },
+        "topK": 1,
+        "options": {
+          "searchFilterJson": "{\n  \"must\": [\n    { \"key\": \"metadata.famille\", \"match\": { \"value\": \"CCA\" } }\n  ]\n}"
+        }
+      },
+      "credentials": {
+        "qdrantApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "id": "4d9f198f-b843-4b81-bd9a-0fc4fa2dd249",
+      "name": "Embeddings question CCA",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        2000
+      ],
+      "parameters": {},
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "997ee2a4-3291-440b-9d64-8d8fd4a74dc8",
+      "name": "Répondre : question",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -760,
+        1600
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reponse: $json.output } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "f918c425-97cf-4479-86b4-aeba9345a5a1",
+      "name": "Préparer les recherches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        640
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Texte utilisé pour la recherche dans Qdrant + détection d'une somme demandée au locataire\nconst c = $json;\nconst argent = /(€|euro|frais|charge|taxe|imp[ôo]t|rembours|factur|pénalit|paie|payer)/i.test(c.texte);\nreturn { json: { ...c, requete: `Bail ${c.type_bail}. ${c.titre}. ${c.texte}`, argent } };"
+      }
+    },
+    {
+      "id": "825a15ce-b900-4a3e-ad28-39ba02322967",
+      "name": "Embedding de la clause",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1620,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'models/gemini-embedding-001', content: { parts: [{ text: $json.requete }] }, taskType: 'RETRIEVAL_QUERY' }) }}",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi"
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "2822aa8e-71e6-4258-9497-cffe7ecce72d",
+      "name": "Recherche loi (Qdrant)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:6333/collections/corpus_a_plus/points/query",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $('Embedding de la clause').item.json.embedding.values, limit: 4, with_payload: true, filter: { must: [{ key: 'metadata.famille', match: { value: 'loi_decrets' } }] } }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "57aa5b5f-7d5d-4945-b114-bd88f031a3e7",
+      "name": "Recherche CCA (Qdrant)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:6333/collections/corpus_a_plus/points/query",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $('Embedding de la clause').item.json.embedding.values, limit: 2, with_payload: true, filter: { must: [{ key: 'metadata.famille', match: { value: 'CCA' } }] } }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "45bed03b-2acc-4874-a630-45bc66b8901c",
+      "name": "Recherche charges (Qdrant)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2280,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:6333/collections/corpus_a_plus/points/query",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $('Embedding de la clause').item.json.embedding.values, limit: 2, with_payload: true, filter: { must: [{ key: 'metadata.source', match: { value: 'Décret 87-713' } }] } }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "ec800cfe-d3f8-471e-82d6-47c1d2d8d2de",
+      "name": "Assembler les passages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        640
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Regroupe la clause et les passages trouvés (RAG) pour l'agent juriste\nconst clause = $('Préparer les recherches').item.json;\nconst fmt = r => (r.json.result?.points || []).map(p => `[${p.payload.metadata.source}, ${p.payload.metadata.articles}]\\n${p.payload.content}`).join('\\n\\n---\\n\\n');\nconst loi = fmt($('Recherche loi (Qdrant)').item);\nconst charges = clause.argent ? fmt($('Recherche charges (Qdrant)').item) : '';\nreturn { json: {\n  numero: clause.numero, titre: clause.titre, texte: clause.texte, type_bail: clause.type_bail,\n  passages_loi: loi + (charges ? '\\n\\n---\\n\\n' + charges : ''),\n  passages_cca: fmt($('Recherche CCA (Qdrant)').item) || '(aucun)',\n} };"
+      }
+    },
+    {
+      "id": "ed7b683f-8f32-4264-9fd0-47aa7327a271",
+      "name": "Agent juriste (worker)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2720,
+        640
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un agent juriste \"worker\". Tu analyses UNE SEULE clause d'un bail d'habitation (droit français), pour un étudiant locataire.\n\nType de bail : {{ $json.type_bail }}\nClause n° {{ $json.numero }} — {{ $json.titre }} :\n\"\"\"\n{{ $json.texte }}\n\"\"\"\n\nPASSAGES DE LA LOI ET DES DÉCRETS (trouvés par la recherche) :\n{{ $json.passages_loi }}\n\nRECOMMANDATIONS DE LA COMMISSION DES CLAUSES ABUSIVES (CCA) :\n{{ $json.passages_cca }}\n\nMéthode :\n1. Compare la clause aux passages ci-dessus.\n2. Tiens compte du type de bail : pour un logement meublé, les articles 25-3 à 25-11 de la loi 89-462 complètent ou remplacent certaines règles (durée, dépôt de garantie, préavis…).\n3. Si la clause fait payer au locataire une somme en plus du loyer (charge, taxe, impôt, frais), vérifie la liste des charges récupérables (décret 87-713, article 23 de la loi) : une somme qui n'y figure pas ne peut pas être demandée, la clause est \"illegale\".\n4. Choisis un verdict parmi trois :\n   - \"illegale\" : la clause contredit la loi 89-462 ou un décret (par exemple une clause listée à l'article 4, \"réputée non écrite\", ou un montant, une durée ou un délai contraire à la loi).\n   - \"abusive_cca\" : la loi ne l'interdit pas clairement, mais une recommandation de la CCA la juge abusive. Ce n'est pas obligatoire : la clause \"peut être contestée\", au besoin devant le juge.\n   - \"conforme\" : aucun passage ne permet de la critiquer.\n5. Base-toi UNIQUEMENT sur les passages ci-dessus. N'invente jamais un article. Si les passages ne suffisent pas, choisis \"conforme\" et écris que tu n'as pas trouvé de texte contraire.\n6. Pour \"abusive_cca\", n'écris jamais \"réputée non écrite\", \"interdite\" ou \"illégale\" : écris que la clause \"peut être contestée\".\n7. explication : 2 à 3 phrases simples en français, chaque règle suivie de sa source entre parenthèses (ex. : \"(Loi 89-462, article 22)\", \"(Recommandation CCA n° 00-01)\").\n8. sources : la liste des références utilisées (liste vide si aucune). Recopie numero et titre de la clause.",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "batching": {
+          "batchSize": 5,
+          "delayBetweenBatches": 0
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "2d946e43-2eb0-4ec4-a063-d2590eafe03b",
+      "name": "Verdict obtenu ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2940,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e3574933-3aa7-4b1a-8e8e-6694721972c3",
+              "leftValue": "={{ !!$json.output }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "d9c35e1f-8fb1-4b66-b323-cd68d96a46f9",
+      "name": "Attendre 4 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3160,
+        840
+      ],
+      "parameters": {
+        "amount": 4
+      },
+      "webhookId": "af807046-b75a-492a-9345-6de1cd669332"
+    },
+    {
+      "id": "c31ffa28-b29b-4762-84de-d080d37fcdab",
+      "name": "Reprendre la clause",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3380,
+        840
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Clause dont l'analyse a échoué (Gemini surchargé) : on la renvoie une 2e fois\nreturn { json: $('Assembler les passages').item.json };"
+      }
+    },
+    {
+      "id": "62431600-5c89-48ad-b487-b0a7ff034baa",
+      "name": "Agent juriste (2e essai)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3600,
+        840
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un agent juriste \"worker\". Tu analyses UNE SEULE clause d'un bail d'habitation (droit français), pour un étudiant locataire.\n\nType de bail : {{ $json.type_bail }}\nClause n° {{ $json.numero }} — {{ $json.titre }} :\n\"\"\"\n{{ $json.texte }}\n\"\"\"\n\nPASSAGES DE LA LOI ET DES DÉCRETS (trouvés par la recherche) :\n{{ $json.passages_loi }}\n\nRECOMMANDATIONS DE LA COMMISSION DES CLAUSES ABUSIVES (CCA) :\n{{ $json.passages_cca }}\n\nMéthode :\n1. Compare la clause aux passages ci-dessus.\n2. Tiens compte du type de bail : pour un logement meublé, les articles 25-3 à 25-11 de la loi 89-462 complètent ou remplacent certaines règles (durée, dépôt de garantie, préavis…).\n3. Si la clause fait payer au locataire une somme en plus du loyer (charge, taxe, impôt, frais), vérifie la liste des charges récupérables (décret 87-713, article 23 de la loi) : une somme qui n'y figure pas ne peut pas être demandée, la clause est \"illegale\".\n4. Choisis un verdict parmi trois :\n   - \"illegale\" : la clause contredit la loi 89-462 ou un décret (par exemple une clause listée à l'article 4, \"réputée non écrite\", ou un montant, une durée ou un délai contraire à la loi).\n   - \"abusive_cca\" : la loi ne l'interdit pas clairement, mais une recommandation de la CCA la juge abusive. Ce n'est pas obligatoire : la clause \"peut être contestée\", au besoin devant le juge.\n   - \"conforme\" : aucun passage ne permet de la critiquer.\n5. Base-toi UNIQUEMENT sur les passages ci-dessus. N'invente jamais un article. Si les passages ne suffisent pas, choisis \"conforme\" et écris que tu n'as pas trouvé de texte contraire.\n6. Pour \"abusive_cca\", n'écris jamais \"réputée non écrite\", \"interdite\" ou \"illégale\" : écris que la clause \"peut être contestée\".\n7. explication : 2 à 3 phrases simples en français, chaque règle suivie de sa source entre parenthèses (ex. : \"(Loi 89-462, article 22)\", \"(Recommandation CCA n° 00-01)\").\n8. sources : la liste des références utilisées (liste vide si aucune). Recopie numero et titre de la clause.",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "batching": {
+          "batchSize": 2,
+          "delayBetweenBatches": 1000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "91af8cfc-4cfb-4b52-b312-e0e995d43c5a",
+      "name": "Gemini 2e essai",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        3540,
+        1060
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "f4aadf5a-3855-4aa4-a8f7-fb400f50abf6",
+      "name": "Gemini secours (2e essai)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        3660,
+        1060
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "A_RECONFIGURER",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "77ebae16-031a-4c61-be18-d63e03ae1f5e",
+      "name": "Format verdict (2e essai)",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3780,
+        1060
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"numero\": {\n      \"type\": \"integer\"\n    },\n    \"titre\": {\n      \"type\": \"string\"\n    },\n    \"verdict\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"illegale\",\n        \"abusive_cca\",\n        \"conforme\"\n      ]\n    },\n    \"explication\": {\n      \"type\": \"string\"\n    },\n    \"sources\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"numero\",\n    \"titre\",\n    \"verdict\",\n    \"explication\",\n    \"sources\"\n  ]\n}"
+      }
+    },
+    {
+      "id": "b57b731b-70ad-4e61-864c-792e93f2ccff",
+      "name": "Rassembler les verdicts du lot",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3820,
+        640
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Extraire le texte du PDF": {
+      "main": [
+        [
+          {
+            "node": "Texte trouvé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent maître": {
+      "main": [
+        [
+          {
+            "node": "Est-ce un bail ?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Suivi : clauses trouvées",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Est-ce un bail ?": {
+      "main": [
+        [
+          {
+            "node": "Une clause par item",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Suivi : pas un bail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Une clause par item": {
+      "main": [
+        [
+          {
+            "node": "Boucle sur les clauses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regrouper les verdicts": {
+      "main": [
+        [
+          {
+            "node": "Agent rédacteur",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Suivi : rédaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent rédacteur": {
+      "main": [
+        [
+          {
+            "node": "Résultat final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini maître": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent maître",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format maître (JSON)": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent maître",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini worker": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent juriste (worker)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format verdict (JSON)": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent juriste (worker)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini rédacteur": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent rédacteur",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Boucle sur les clauses": {
+      "main": [
+        [
+          {
+            "node": "Regrouper les verdicts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer les recherches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause 2 s": {
+      "main": [
+        [
+          {
+            "node": "Boucle sur les clauses",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Suivi : clause vérifiée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini secours (maître)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent maître",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Gemini secours (worker)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent juriste (worker)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Gemini secours (rédacteur)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent rédacteur",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Préparer les fichiers": {
+      "main": [
+        [
+          {
+            "node": "PDF ou photos ?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Suivi : début",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF ou photos ?": {
+      "main": [
+        [
+          {
+            "node": "Extraire le texte du PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lire les photos (Gemini vision)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texte trouvé ?": {
+      "main": [
+        [
+          {
+            "node": "Agent maître",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lire le PDF scanné (Gemini vision)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire les photos (Gemini vision)": {
+      "main": [
+        [
+          {
+            "node": "Texte reconnu (photos)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texte reconnu (photos)": {
+      "main": [
+        [
+          {
+            "node": "Agent maître",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le PDF scanné (Gemini vision)": {
+      "main": [
+        [
+          {
+            "node": "Texte reconnu (scan)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texte reconnu (scan)": {
+      "main": [
+        [
+          {
+            "node": "Agent maître",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook analyser-bail": {
+      "main": [
+        [
+          {
+            "node": "Répondre : analyse lancée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Répondre : analyse lancée": {
+      "main": [
+        [
+          {
+            "node": "Préparer les fichiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Résultat final": {
+      "main": [
+        [
+          {
+            "node": "Suivi : terminé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook etat-analyse": {
+      "main": [
+        [
+          {
+            "node": "Lire l'état",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire l'état": {
+      "main": [
+        [
+          {
+            "node": "Formater l'état",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formater l'état": {
+      "main": [
+        [
+          {
+            "node": "Répondre : état",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook question": {
+      "main": [
+        [
+          {
+            "node": "Agent question (RAG)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent question (RAG)": {
+      "main": [
+        [
+          {
+            "node": "Répondre : question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini question": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent question (RAG)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini secours (question)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent question (RAG)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Mémoire question": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agent question (RAG)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recherche_loi": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent question (RAG)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recherche_cca": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent question (RAG)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings question loi": {
+      "ai_embedding": [
+        [
+          {
+            "node": "recherche_loi",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings question CCA": {
+      "ai_embedding": [
+        [
+          {
+            "node": "recherche_cca",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer les recherches": {
+      "main": [
+        [
+          {
+            "node": "Embedding de la clause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embedding de la clause": {
+      "main": [
+        [
+          {
+            "node": "Recherche loi (Qdrant)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recherche loi (Qdrant)": {
+      "main": [
+        [
+          {
+            "node": "Recherche CCA (Qdrant)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recherche CCA (Qdrant)": {
+      "main": [
+        [
+          {
+            "node": "Recherche charges (Qdrant)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recherche charges (Qdrant)": {
+      "main": [
+        [
+          {
+            "node": "Assembler les passages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assembler les passages": {
+      "main": [
+        [
+          {
+            "node": "Agent juriste (worker)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent juriste (worker)": {
+      "main": [
+        [
+          {
+            "node": "Verdict obtenu ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verdict obtenu ?": {
+      "main": [
+        [
+          {
+            "node": "Rassembler les verdicts du lot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attendre 4 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre 4 s": {
+      "main": [
+        [
+          {
+            "node": "Reprendre la clause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reprendre la clause": {
+      "main": [
+        [
+          {
+            "node": "Agent juriste (2e essai)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent juriste (2e essai)": {
+      "main": [
+        [
+          {
+            "node": "Rassembler les verdicts du lot",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Rassembler les verdicts du lot": {
+      "main": [
+        [
+          {
+            "node": "Pause 2 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 2e essai": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent juriste (2e essai)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini secours (2e essai)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent juriste (2e essai)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Format verdict (2e essai)": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent juriste (2e essai)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "ffDQavttT9CX1oTx"
+  },
+  "nodeGroups": [],
+  "versionId": "f498f440-d9b9-43bf-8094-7386df61baeb",
+  "tags": []
+}

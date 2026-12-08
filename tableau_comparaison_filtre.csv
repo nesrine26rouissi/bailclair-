@@ -1,0 +1,5 @@
+,Hit@1,Hit@3,Hit@5,Hit@10,MRR,CCA moy. dans top 5
+A — par article,0.4333,0.7,0.8667,0.9667,0.6065,1.3667
+A — par article + filtre,0.4333,0.7333,0.9333,0.9667,0.6172,0.6
+B — taille fixe,0.5667,0.8,0.8667,0.9333,0.6945,1.0
+B — taille fixe + filtre,0.5667,0.8,0.8667,0.9333,0.6953,0.5667

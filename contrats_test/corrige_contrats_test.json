@@ -1,0 +1,363 @@
+{
+  "description": "Corrigé des contrats de test (verdict attendu pour chaque clause). verdict_attendu : illegale (interdite par la loi ou les décrets), abusive_cca (jugée abusive par la Commission des clauses abusives, non contraignant), conforme.",
+  "contrats": [
+    {
+      "fichier": "contrat_test_1_meuble_etudiant.pdf",
+      "type_bail": "meublé",
+      "resume": {
+        "illegale": 5,
+        "abusive_cca": 1,
+        "conforme": 4
+      },
+      "clauses": [
+        {
+          "numero": 1,
+          "titre": "Durée",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 25-7"
+          ],
+          "explication": "Bail meublé étudiant de 9 mois sans reconduction tacite : autorisé."
+        },
+        {
+          "numero": 2,
+          "titre": "Loyer et charges",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 25-10"
+          ],
+          "explication": "Le forfait de charges est permis en location meublée."
+        },
+        {
+          "numero": 3,
+          "titre": "Dépôt de garantie",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 25-6"
+          ],
+          "explication": "Maximum légal en meublé : deux mois de loyer hors charges (1 300 euros ici)."
+        },
+        {
+          "numero": 4,
+          "titre": "Mode de paiement",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 c)"
+          ],
+          "explication": "Clause réputée non écrite : le prélèvement automatique ne peut pas être imposé."
+        },
+        {
+          "numero": 5,
+          "titre": "Retard de paiement",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 i)"
+          ],
+          "explication": "Clause réputée non écrite : le bailleur ne peut pas percevoir d'amendes ou de pénalités."
+        },
+        {
+          "numero": 6,
+          "titre": "Hébergement",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 n)"
+          ],
+          "explication": "Clause réputée non écrite : on ne peut pas interdire d'héberger des proches."
+        },
+        {
+          "numero": 7,
+          "titre": "Entretien",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 7 d)",
+            "Décret 87-712"
+          ],
+          "explication": "Rappel des obligations légales du locataire."
+        },
+        {
+          "numero": 8,
+          "titre": "Ramonage",
+          "verdict_attendu": "abusive_cca",
+          "fondement": "cca",
+          "sources_attendues": [
+            "Décret 87-712, annexe",
+            "Recommandation CCA n° 00-01"
+          ],
+          "explication": "Le ramonage est une réparation locative, mais l'imposer plusieurs fois par an est jugé abusif par la CCA (considérant 22)."
+        },
+        {
+          "numero": 9,
+          "titre": "Congé donné par le locataire",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 25-8"
+          ],
+          "explication": "En meublé, le préavis du locataire est d'un mois (dispositions d'ordre public)."
+        },
+        {
+          "numero": 10,
+          "titre": "Assurance",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 7 g)"
+          ],
+          "explication": "Obligation légale du locataire."
+        }
+      ]
+    },
+    {
+      "fichier": "contrat_test_2_logement_vide.pdf",
+      "type_bail": "vide",
+      "resume": {
+        "illegale": 7,
+        "abusive_cca": 0,
+        "conforme": 4
+      },
+      "clauses": [
+        {
+          "numero": 1,
+          "titre": "Durée",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 10"
+          ],
+          "explication": "Durée minimale légale pour un bailleur personne physique."
+        },
+        {
+          "numero": 2,
+          "titre": "Loyer et révision",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 17-1"
+          ],
+          "explication": "Révision annuelle selon l'IRL : autorisée."
+        },
+        {
+          "numero": 3,
+          "titre": "Dépôt de garantie",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 22"
+          ],
+          "explication": "Montant égal au maximum légal pour un logement vide (un mois)."
+        },
+        {
+          "numero": 4,
+          "titre": "Assurance",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 b)"
+          ],
+          "explication": "Clause réputée non écrite : le bailleur ne peut pas imposer la compagnie d'assurance."
+        },
+        {
+          "numero": 5,
+          "titre": "Visites",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 a)"
+          ],
+          "explication": "Interdit : visites les jours fériés ou plus de deux heures les jours ouvrables."
+        },
+        {
+          "numero": 6,
+          "titre": "Quittances",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 p)",
+            "Loi 89-462, article 21"
+          ],
+          "explication": "La quittance est gratuite ; aucuns frais d'expédition ne peuvent être facturés."
+        },
+        {
+          "numero": 7,
+          "titre": "Dégradations",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 q)"
+          ],
+          "explication": "Clause réputée non écrite : pas de responsabilité automatique du locataire."
+        },
+        {
+          "numero": 8,
+          "titre": "Responsabilité du bailleur",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 m)"
+          ],
+          "explication": "Clause réputée non écrite : on ne peut pas exonérer le bailleur de toute responsabilité."
+        },
+        {
+          "numero": 9,
+          "titre": "Taxe foncière",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 23",
+            "Décret 87-713, annexe"
+          ],
+          "explication": "La taxe foncière ne figure pas dans la liste limitative des charges récupérables (seules la taxe d'enlèvement des ordures ménagères et la taxe de balayage y sont)."
+        },
+        {
+          "numero": 10,
+          "titre": "Congé donné par le locataire",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 15"
+          ],
+          "explication": "Préavis légal de trois mois pour un logement vide, avec les exceptions d'un mois."
+        },
+        {
+          "numero": 11,
+          "titre": "Activités",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 j)"
+          ],
+          "explication": "Clause réputée non écrite."
+        }
+      ]
+    },
+    {
+      "fichier": "contrat_test_3_meuble_cca.pdf",
+      "type_bail": "meublé",
+      "resume": {
+        "illegale": 5,
+        "abusive_cca": 2,
+        "conforme": 4
+      },
+      "clauses": [
+        {
+          "numero": 1,
+          "titre": "Durée",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 25-7"
+          ],
+          "explication": "Durée minimale d'un an en meublé, avec reconduction tacite."
+        },
+        {
+          "numero": 2,
+          "titre": "Dépôt de garantie",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 25-6"
+          ],
+          "explication": "Égal au maximum légal en meublé (deux mois)."
+        },
+        {
+          "numero": 3,
+          "titre": "Paiement",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 7 a)"
+          ],
+          "explication": "Modalité de paiement libre, paiement mensuel."
+        },
+        {
+          "numero": 4,
+          "titre": "Clause résolutoire",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 g)"
+          ],
+          "explication": "La résiliation de plein droit pour trouble de voisinage exige une décision de justice passée en force de chose jugée."
+        },
+        {
+          "numero": 5,
+          "titre": "État des lieux de sortie",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 k)"
+          ],
+          "explication": "On ne peut pas facturer l'état des lieux de sortie au locataire (hors cas du commissaire de justice)."
+        },
+        {
+          "numero": 6,
+          "titre": "Équipements",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 t)"
+          ],
+          "explication": "Interdit d'imposer un contrat de location d'équipements en plus du loyer."
+        },
+        {
+          "numero": 7,
+          "titre": "Travaux",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 r)"
+          ],
+          "explication": "Le locataire peut demander une indemnité pour des travaux de plus de 21 jours."
+        },
+        {
+          "numero": 8,
+          "titre": "Sous-location",
+          "verdict_attendu": "conforme",
+          "fondement": null,
+          "sources_attendues": [
+            "Loi 89-462, article 8"
+          ],
+          "explication": "Reprend la règle légale."
+        },
+        {
+          "numero": 9,
+          "titre": "Chauffage et eau chaude",
+          "verdict_attendu": "abusive_cca",
+          "fondement": "cca",
+          "sources_attendues": [
+            "Recommandation CCA n° 13-01",
+            "Loi 89-462, article 6"
+          ],
+          "explication": "La CCA juge abusive la clause dispensant le bailleur de fournir chauffage et eau chaude ; le logement doit aussi être décent."
+        },
+        {
+          "numero": 10,
+          "titre": "Visites du bailleur",
+          "verdict_attendu": "abusive_cca",
+          "fondement": "cca",
+          "sources_attendues": [
+            "Recommandation CCA n° 13-01"
+          ],
+          "explication": "La CCA juge abusives les visites sans nécessité ou sans avertissement préalable (sauf urgence)."
+        },
+        {
+          "numero": 11,
+          "titre": "Réparations de fin de bail",
+          "verdict_attendu": "illegale",
+          "fondement": "loi",
+          "sources_attendues": [
+            "Loi 89-462, article 4 f)"
+          ],
+          "explication": "Clause réputée non écrite : remboursement sur estimation unilatérale du bailleur."
+        }
+      ]
+    }
+  ]
+}

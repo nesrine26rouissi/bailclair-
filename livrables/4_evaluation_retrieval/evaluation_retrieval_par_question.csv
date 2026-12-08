@@ -1,0 +1,31 @@
+id,question,theme,formulation,source_attendue,rang_A_par_article_filtre,rang_B_taille_fixe_filtre,rang_Aplus_filtre
+Q01,Le propriétaire peut-il m'obliger à payer le loyer par prélèvement automatique ?,clauses interdites,proche,Loi 89-462 Article 4 (point c)),1,1,1
+Q02,"Mon bail dit que je n'ai pas le droit de faire dormir mon copain chez moi le week-end, c'est légal ?",clauses interdites,reformulee,Loi 89-462 Article 4 (point n)),3,5,1
+Q03,Le bailleur peut-il me faire payer une amende si je ne respecte pas le règlement de l'immeuble ?,clauses interdites,proche,Loi 89-462 Article 4 (point i)),1,2,1
+Q04,Mon contrat m'oblige à prendre mon assurance habitation chez l'assureur choisi par le propriétaire. Est-ce autorisé ?,clauses interdites,proche,Loi 89-462 Article 4 (point b)),4,3,1
+Q05,Le propriétaire veut vendre et exige que je laisse visiter l'appartement trois heures par jour en semaine. Suis-je obligé ?,clauses interdites,reformulee,Loi 89-462 Article 4 (point a)),5,8,1
+Q06,On me facture des frais à chaque fois que le propriétaire m'envoie une lettre de relance. Est-ce normal ?,clauses interdites,reformulee,Loi 89-462 Article 4 (point p)),6,5,1
+Q07,Quel est le montant maximum du dépôt de garantie pour un logement vide ?,dépôt de garantie,proche,Loi 89-462 Article 22 (1er alinéa : un mois de loyer hors charges),1,1,1
+Q08,Combien le propriétaire peut-il me demander de caution pour un studio meublé ?,dépôt de garantie,reformulee,Loi 89-462 Article 25-6 (deux mois de loyer hors charges),4,3,1
+Q09,"Avec un bail mobilité, le bailleur peut-il exiger un dépôt de garantie ?",dépôt de garantie,proche,Loi 89-462 Article 25-17 (aucun dépôt de garantie),1,>10,1
+Q10,Dans quel délai le propriétaire doit-il me rendre le dépôt de garantie si l'état des lieux de sortie est identique à celui d'entrée ?,dépôt de garantie,proche,Loi 89-462 Article 22 (un mois après la remise des clés),1,1,1
+Q11,J'ai rendu les clés il y a trois mois et je n'ai toujours pas récupéré ma caution. Qu'est-ce que je peux réclamer ?,dépôt de garantie,reformulee,Loi 89-462 Article 22 (majoration de 10 % du loyer mensuel par mois de retard),1,1,1
+Q12,Quel préavis dois-je respecter pour quitter un logement meublé ?,congé / préavis,proche,Loi 89-462 Article 25-8 (un mois),5,2,2
+Q13,Je viens de trouver mon premier emploi dans une autre ville. Combien de temps à l'avance dois-je prévenir pour partir de mon appartement non meublé ?,congé / préavis,reformulee,Loi 89-462 Article 15 (préavis réduit à un mois (premier emploi)),2,1,3
+Q14,Le propriétaire veut récupérer son appartement vide pour y loger son fils. Combien de temps avant doit-il me prévenir ?,congé / préavis,reformulee,"Loi 89-462 Article 15 (six mois, congé pour reprise motivé)",2,1,1
+Q15,Je suis étudiant : quelle est la durée minimale d'un bail meublé ?,durée du bail,proche,"Loi 89-462 Article 25-7 (neuf mois, sans reconduction tacite)",2,2,2
+Q16,Quelle est la durée minimale d'un bail pour un logement vide loué par un particulier ?,durée du bail,proche,Loi 89-462 Article 10 (trois ans),4,1,3
+Q17,Est-ce que je peux louer ma chambre sur Airbnb pendant que je pars en vacances cet été ?,sous-location,reformulee,Loi 89-462 Article 8 (sous-location interdite sans accord écrit du bailleur),3,6,6
+Q18,"L'annonce et le bail indiquaient 22 m², mais j'ai mesuré seulement 18 m². Puis-je payer moins cher ?",surface / loyer,reformulee,Loi 89-462 Article 3-1 (diminution du loyer si écart de plus d'un vingtième),1,1,1
+Q19,Est-ce obligatoire d'avoir une assurance habitation quand on est locataire ?,obligations du locataire,proche,Loi 89-462 Article 7 (point g)),1,1,1
+Q20,Qui paie quand l'état des lieux doit être fait par un commissaire de justice ?,état des lieux,proche,Loi 89-462 Article 3-2 (frais partagés par moitié),1,1,1
+Q21,L'agence me demande des frais de dossier très élevés. Qu'ai-je le droit de payer ?,frais d'agence,reformulee,Loi 89-462 Article 5 (honoraires partagés et plafonnés),3,2,2
+Q22,Il y a des moisissures partout et les fenêtres ne ferment pas. Le propriétaire est-il obligé de faire quelque chose ?,décence du logement,reformulee,Loi 89-462 Article 6 (obligation de délivrer un logement décent),2,1,2
+Q23,Le propriétaire doit-il me donner une quittance de loyer gratuitement ?,quittance,proche,Loi 89-462 Article 21 (quittance gratuite sur demande),1,1,1
+Q24,L'entretien de l'ascenseur peut-il être ajouté à mes charges ?,charges récupérables,proche,Décret 87-713 Annexe (I. Ascenseurs et monte-charge),1,1,1
+Q25,Le propriétaire peut-il me refacturer la taxe sur les poubelles ?,charges récupérables,reformulee,Décret 87-713 Annexe (VIII. Impositions : taxe d'enlèvement des ordures ménagères),2,1,1
+Q26,Mon robinet fuit à cause d'un joint usé. C'est à moi ou au propriétaire de le réparer ?,réparations locatives,reformulee,Décret 87-712 Annexe (IV. Plomberie : remplacement des joints); Loi 89-462 Article 7 (point d) : menues réparations à la charge du locataire),2,1,1
+Q27,J'ai cassé une vitre de la fenêtre de ma chambre. Qui doit payer le remplacement ?,réparations locatives,reformulee,Décret 87-712 Annexe (II. b) Vitrages : remplacement des vitres détériorées),5,2,1
+Q28,J'ai perdu les clés de l'appartement. Est-ce que c'est à moi de payer de nouvelles clés ?,réparations locatives,reformulee,Décret 87-712 Annexe (II. d) Serrures : remplacement des clés égarées),>10,>10,2
+Q29,Mon bail meublé contient une clause qui dispense le propriétaire de fournir le chauffage et l'eau chaude. Est-ce abusif ?,clauses abusives (CCA),proche,CCA Recommandation n° 13-01 (clause dispensant le bailleur de fournir chauffage et eau chaude); Loi 89-462 Article 6 (logement décent),1,1,1
+Q30,Le bail m'impose de faire ramoner la cheminée trois fois par an. Est-ce que le propriétaire peut exiger ça ?,clauses abusives (CCA),reformulee,CCA Recommandation n° 00-01 (ramonage exigé plusieurs fois par an sans motif légitime),1,1,1

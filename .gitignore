@@ -1,0 +1,42 @@
+# --- Données personnelles : ne jamais publier ---
+n8n_workflows_export.json
+*Rouissi*
+*rouissi*
+
+# --- Secrets ---
+.env
+.env.*
+*.key
+credentials*.json
+
+# --- Archives et fichiers lourds ---
+*.zip
+demo/
+front/dist/
+node_modules/
+archive_768_dimensions/
+chunks_A_avec_vecteurs.json
+chunks_B_avec_vecteurs.json
+presentation/a_glisser_dans_canva/*.mp4
+
+# --- Fichiers temporaires ---
+__pycache__/
+.ipynb_checkpoints/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Hors partie technique (gardés sur l'ordinateur, pas sur GitHub) ---
+rapport/
+presentation/
+livrables/2_rapport_technique/
+livrables/Presentation.pptx
+livrables/LISEZ-MOI.md
+livrables/3_bibliotheque_prompts/bibliotheque_prompts.pdf
+livrables/4_evaluation_retrieval/evaluation_retrieval.pdf

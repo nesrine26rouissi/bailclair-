@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-[#f7f8fb] text-encre antialiased; }
+
+@media print {
+  header, .no-print { display: none !important; }
+  body { background: white; }
+}

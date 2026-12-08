@@ -1,0 +1,121 @@
+id,question,formulation,rang,configuration
+Q01,Le propriétaire peut-il m'obliger à payer le loyer par prélèvement automatique ?,proche,1.0,A — par article
+Q02,"Mon bail dit que je n'ai pas le droit de faire dormir mon copain chez moi le week-end, c'est légal ?",reformulee,4.0,A — par article
+Q03,Le bailleur peut-il me faire payer une amende si je ne respecte pas le règlement de l'immeuble ?,proche,1.0,A — par article
+Q04,Mon contrat m'oblige à prendre mon assurance habitation chez l'assureur choisi par le propriétaire. Est-ce autorisé ?,proche,5.0,A — par article
+Q05,Le propriétaire veut vendre et exige que je laisse visiter l'appartement trois heures par jour en semaine. Suis-je obligé ?,reformulee,9.0,A — par article
+Q06,On me facture des frais à chaque fois que le propriétaire m'envoie une lettre de relance. Est-ce normal ?,reformulee,8.0,A — par article
+Q07,Quel est le montant maximum du dépôt de garantie pour un logement vide ?,proche,1.0,A — par article
+Q08,Combien le propriétaire peut-il me demander de caution pour un studio meublé ?,reformulee,4.0,A — par article
+Q09,"Avec un bail mobilité, le bailleur peut-il exiger un dépôt de garantie ?",proche,1.0,A — par article
+Q10,Dans quel délai le propriétaire doit-il me rendre le dépôt de garantie si l'état des lieux de sortie est identique à celui d'entrée ?,proche,1.0,A — par article
+Q11,J'ai rendu les clés il y a trois mois et je n'ai toujours pas récupéré ma caution. Qu'est-ce que je peux réclamer ?,reformulee,1.0,A — par article
+Q12,Quel préavis dois-je respecter pour quitter un logement meublé ?,proche,5.0,A — par article
+Q13,Je viens de trouver mon premier emploi dans une autre ville. Combien de temps à l'avance dois-je prévenir pour partir de mon appartement non meublé ?,reformulee,2.0,A — par article
+Q14,Le propriétaire veut récupérer son appartement vide pour y loger son fils. Combien de temps avant doit-il me prévenir ?,reformulee,2.0,A — par article
+Q15,Je suis étudiant : quelle est la durée minimale d'un bail meublé ?,proche,2.0,A — par article
+Q16,Quelle est la durée minimale d'un bail pour un logement vide loué par un particulier ?,proche,4.0,A — par article
+Q17,Est-ce que je peux louer ma chambre sur Airbnb pendant que je pars en vacances cet été ?,reformulee,3.0,A — par article
+Q18,"L'annonce et le bail indiquaient 22 m², mais j'ai mesuré seulement 18 m². Puis-je payer moins cher ?",reformulee,1.0,A — par article
+Q19,Est-ce obligatoire d'avoir une assurance habitation quand on est locataire ?,proche,1.0,A — par article
+Q20,Qui paie quand l'état des lieux doit être fait par un commissaire de justice ?,proche,1.0,A — par article
+Q21,L'agence me demande des frais de dossier très élevés. Qu'ai-je le droit de payer ?,reformulee,3.0,A — par article
+Q22,Il y a des moisissures partout et les fenêtres ne ferment pas. Le propriétaire est-il obligé de faire quelque chose ?,reformulee,2.0,A — par article
+Q23,Le propriétaire doit-il me donner une quittance de loyer gratuitement ?,proche,1.0,A — par article
+Q24,L'entretien de l'ascenseur peut-il être ajouté à mes charges ?,proche,1.0,A — par article
+Q25,Le propriétaire peut-il me refacturer la taxe sur les poubelles ?,reformulee,2.0,A — par article
+Q26,Mon robinet fuit à cause d'un joint usé. C'est à moi ou au propriétaire de le réparer ?,reformulee,2.0,A — par article
+Q27,J'ai cassé une vitre de la fenêtre de ma chambre. Qui doit payer le remplacement ?,reformulee,7.0,A — par article
+Q28,J'ai perdu les clés de l'appartement. Est-ce que c'est à moi de payer de nouvelles clés ?,reformulee,,A — par article
+Q29,Mon bail meublé contient une clause qui dispense le propriétaire de fournir le chauffage et l'eau chaude. Est-ce abusif ?,proche,1.0,A — par article
+Q30,Le bail m'impose de faire ramoner la cheminée trois fois par an. Est-ce que le propriétaire peut exiger ça ?,reformulee,1.0,A — par article
+Q01,Le propriétaire peut-il m'obliger à payer le loyer par prélèvement automatique ?,proche,1.0,A — par article + filtre
+Q02,"Mon bail dit que je n'ai pas le droit de faire dormir mon copain chez moi le week-end, c'est légal ?",reformulee,3.0,A — par article + filtre
+Q03,Le bailleur peut-il me faire payer une amende si je ne respecte pas le règlement de l'immeuble ?,proche,1.0,A — par article + filtre
+Q04,Mon contrat m'oblige à prendre mon assurance habitation chez l'assureur choisi par le propriétaire. Est-ce autorisé ?,proche,4.0,A — par article + filtre
+Q05,Le propriétaire veut vendre et exige que je laisse visiter l'appartement trois heures par jour en semaine. Suis-je obligé ?,reformulee,5.0,A — par article + filtre
+Q06,On me facture des frais à chaque fois que le propriétaire m'envoie une lettre de relance. Est-ce normal ?,reformulee,6.0,A — par article + filtre
+Q07,Quel est le montant maximum du dépôt de garantie pour un logement vide ?,proche,1.0,A — par article + filtre
+Q08,Combien le propriétaire peut-il me demander de caution pour un studio meublé ?,reformulee,4.0,A — par article + filtre
+Q09,"Avec un bail mobilité, le bailleur peut-il exiger un dépôt de garantie ?",proche,1.0,A — par article + filtre
+Q10,Dans quel délai le propriétaire doit-il me rendre le dépôt de garantie si l'état des lieux de sortie est identique à celui d'entrée ?,proche,1.0,A — par article + filtre
+Q11,J'ai rendu les clés il y a trois mois et je n'ai toujours pas récupéré ma caution. Qu'est-ce que je peux réclamer ?,reformulee,1.0,A — par article + filtre
+Q12,Quel préavis dois-je respecter pour quitter un logement meublé ?,proche,5.0,A — par article + filtre
+Q13,Je viens de trouver mon premier emploi dans une autre ville. Combien de temps à l'avance dois-je prévenir pour partir de mon appartement non meublé ?,reformulee,2.0,A — par article + filtre
+Q14,Le propriétaire veut récupérer son appartement vide pour y loger son fils. Combien de temps avant doit-il me prévenir ?,reformulee,2.0,A — par article + filtre
+Q15,Je suis étudiant : quelle est la durée minimale d'un bail meublé ?,proche,2.0,A — par article + filtre
+Q16,Quelle est la durée minimale d'un bail pour un logement vide loué par un particulier ?,proche,4.0,A — par article + filtre
+Q17,Est-ce que je peux louer ma chambre sur Airbnb pendant que je pars en vacances cet été ?,reformulee,3.0,A — par article + filtre
+Q18,"L'annonce et le bail indiquaient 22 m², mais j'ai mesuré seulement 18 m². Puis-je payer moins cher ?",reformulee,1.0,A — par article + filtre
+Q19,Est-ce obligatoire d'avoir une assurance habitation quand on est locataire ?,proche,1.0,A — par article + filtre
+Q20,Qui paie quand l'état des lieux doit être fait par un commissaire de justice ?,proche,1.0,A — par article + filtre
+Q21,L'agence me demande des frais de dossier très élevés. Qu'ai-je le droit de payer ?,reformulee,3.0,A — par article + filtre
+Q22,Il y a des moisissures partout et les fenêtres ne ferment pas. Le propriétaire est-il obligé de faire quelque chose ?,reformulee,2.0,A — par article + filtre
+Q23,Le propriétaire doit-il me donner une quittance de loyer gratuitement ?,proche,1.0,A — par article + filtre
+Q24,L'entretien de l'ascenseur peut-il être ajouté à mes charges ?,proche,1.0,A — par article + filtre
+Q25,Le propriétaire peut-il me refacturer la taxe sur les poubelles ?,reformulee,2.0,A — par article + filtre
+Q26,Mon robinet fuit à cause d'un joint usé. C'est à moi ou au propriétaire de le réparer ?,reformulee,2.0,A — par article + filtre
+Q27,J'ai cassé une vitre de la fenêtre de ma chambre. Qui doit payer le remplacement ?,reformulee,5.0,A — par article + filtre
+Q28,J'ai perdu les clés de l'appartement. Est-ce que c'est à moi de payer de nouvelles clés ?,reformulee,,A — par article + filtre
+Q29,Mon bail meublé contient une clause qui dispense le propriétaire de fournir le chauffage et l'eau chaude. Est-ce abusif ?,proche,1.0,A — par article + filtre
+Q30,Le bail m'impose de faire ramoner la cheminée trois fois par an. Est-ce que le propriétaire peut exiger ça ?,reformulee,1.0,A — par article + filtre
+Q01,Le propriétaire peut-il m'obliger à payer le loyer par prélèvement automatique ?,proche,1.0,A+ — structure et contexte
+Q02,"Mon bail dit que je n'ai pas le droit de faire dormir mon copain chez moi le week-end, c'est légal ?",reformulee,1.0,A+ — structure et contexte
+Q03,Le bailleur peut-il me faire payer une amende si je ne respecte pas le règlement de l'immeuble ?,proche,1.0,A+ — structure et contexte
+Q04,Mon contrat m'oblige à prendre mon assurance habitation chez l'assureur choisi par le propriétaire. Est-ce autorisé ?,proche,1.0,A+ — structure et contexte
+Q05,Le propriétaire veut vendre et exige que je laisse visiter l'appartement trois heures par jour en semaine. Suis-je obligé ?,reformulee,1.0,A+ — structure et contexte
+Q06,On me facture des frais à chaque fois que le propriétaire m'envoie une lettre de relance. Est-ce normal ?,reformulee,1.0,A+ — structure et contexte
+Q07,Quel est le montant maximum du dépôt de garantie pour un logement vide ?,proche,1.0,A+ — structure et contexte
+Q08,Combien le propriétaire peut-il me demander de caution pour un studio meublé ?,reformulee,1.0,A+ — structure et contexte
+Q09,"Avec un bail mobilité, le bailleur peut-il exiger un dépôt de garantie ?",proche,1.0,A+ — structure et contexte
+Q10,Dans quel délai le propriétaire doit-il me rendre le dépôt de garantie si l'état des lieux de sortie est identique à celui d'entrée ?,proche,1.0,A+ — structure et contexte
+Q11,J'ai rendu les clés il y a trois mois et je n'ai toujours pas récupéré ma caution. Qu'est-ce que je peux réclamer ?,reformulee,1.0,A+ — structure et contexte
+Q12,Quel préavis dois-je respecter pour quitter un logement meublé ?,proche,2.0,A+ — structure et contexte
+Q13,Je viens de trouver mon premier emploi dans une autre ville. Combien de temps à l'avance dois-je prévenir pour partir de mon appartement non meublé ?,reformulee,3.0,A+ — structure et contexte
+Q14,Le propriétaire veut récupérer son appartement vide pour y loger son fils. Combien de temps avant doit-il me prévenir ?,reformulee,1.0,A+ — structure et contexte
+Q15,Je suis étudiant : quelle est la durée minimale d'un bail meublé ?,proche,2.0,A+ — structure et contexte
+Q16,Quelle est la durée minimale d'un bail pour un logement vide loué par un particulier ?,proche,3.0,A+ — structure et contexte
+Q17,Est-ce que je peux louer ma chambre sur Airbnb pendant que je pars en vacances cet été ?,reformulee,7.0,A+ — structure et contexte
+Q18,"L'annonce et le bail indiquaient 22 m², mais j'ai mesuré seulement 18 m². Puis-je payer moins cher ?",reformulee,1.0,A+ — structure et contexte
+Q19,Est-ce obligatoire d'avoir une assurance habitation quand on est locataire ?,proche,1.0,A+ — structure et contexte
+Q20,Qui paie quand l'état des lieux doit être fait par un commissaire de justice ?,proche,1.0,A+ — structure et contexte
+Q21,L'agence me demande des frais de dossier très élevés. Qu'ai-je le droit de payer ?,reformulee,2.0,A+ — structure et contexte
+Q22,Il y a des moisissures partout et les fenêtres ne ferment pas. Le propriétaire est-il obligé de faire quelque chose ?,reformulee,2.0,A+ — structure et contexte
+Q23,Le propriétaire doit-il me donner une quittance de loyer gratuitement ?,proche,1.0,A+ — structure et contexte
+Q24,L'entretien de l'ascenseur peut-il être ajouté à mes charges ?,proche,1.0,A+ — structure et contexte
+Q25,Le propriétaire peut-il me refacturer la taxe sur les poubelles ?,reformulee,1.0,A+ — structure et contexte
+Q26,Mon robinet fuit à cause d'un joint usé. C'est à moi ou au propriétaire de le réparer ?,reformulee,1.0,A+ — structure et contexte
+Q27,J'ai cassé une vitre de la fenêtre de ma chambre. Qui doit payer le remplacement ?,reformulee,1.0,A+ — structure et contexte
+Q28,J'ai perdu les clés de l'appartement. Est-ce que c'est à moi de payer de nouvelles clés ?,reformulee,2.0,A+ — structure et contexte
+Q29,Mon bail meublé contient une clause qui dispense le propriétaire de fournir le chauffage et l'eau chaude. Est-ce abusif ?,proche,1.0,A+ — structure et contexte
+Q30,Le bail m'impose de faire ramoner la cheminée trois fois par an. Est-ce que le propriétaire peut exiger ça ?,reformulee,1.0,A+ — structure et contexte
+Q01,Le propriétaire peut-il m'obliger à payer le loyer par prélèvement automatique ?,proche,1.0,A+ — structure et contexte + filtre
+Q02,"Mon bail dit que je n'ai pas le droit de faire dormir mon copain chez moi le week-end, c'est légal ?",reformulee,1.0,A+ — structure et contexte + filtre
+Q03,Le bailleur peut-il me faire payer une amende si je ne respecte pas le règlement de l'immeuble ?,proche,1.0,A+ — structure et contexte + filtre
+Q04,Mon contrat m'oblige à prendre mon assurance habitation chez l'assureur choisi par le propriétaire. Est-ce autorisé ?,proche,1.0,A+ — structure et contexte + filtre
+Q05,Le propriétaire veut vendre et exige que je laisse visiter l'appartement trois heures par jour en semaine. Suis-je obligé ?,reformulee,1.0,A+ — structure et contexte + filtre
+Q06,On me facture des frais à chaque fois que le propriétaire m'envoie une lettre de relance. Est-ce normal ?,reformulee,1.0,A+ — structure et contexte + filtre
+Q07,Quel est le montant maximum du dépôt de garantie pour un logement vide ?,proche,1.0,A+ — structure et contexte + filtre
+Q08,Combien le propriétaire peut-il me demander de caution pour un studio meublé ?,reformulee,1.0,A+ — structure et contexte + filtre
+Q09,"Avec un bail mobilité, le bailleur peut-il exiger un dépôt de garantie ?",proche,1.0,A+ — structure et contexte + filtre
+Q10,Dans quel délai le propriétaire doit-il me rendre le dépôt de garantie si l'état des lieux de sortie est identique à celui d'entrée ?,proche,1.0,A+ — structure et contexte + filtre
+Q11,J'ai rendu les clés il y a trois mois et je n'ai toujours pas récupéré ma caution. Qu'est-ce que je peux réclamer ?,reformulee,1.0,A+ — structure et contexte + filtre
+Q12,Quel préavis dois-je respecter pour quitter un logement meublé ?,proche,2.0,A+ — structure et contexte + filtre
+Q13,Je viens de trouver mon premier emploi dans une autre ville. Combien de temps à l'avance dois-je prévenir pour partir de mon appartement non meublé ?,reformulee,3.0,A+ — structure et contexte + filtre
+Q14,Le propriétaire veut récupérer son appartement vide pour y loger son fils. Combien de temps avant doit-il me prévenir ?,reformulee,1.0,A+ — structure et contexte + filtre
+Q15,Je suis étudiant : quelle est la durée minimale d'un bail meublé ?,proche,2.0,A+ — structure et contexte + filtre
+Q16,Quelle est la durée minimale d'un bail pour un logement vide loué par un particulier ?,proche,3.0,A+ — structure et contexte + filtre
+Q17,Est-ce que je peux louer ma chambre sur Airbnb pendant que je pars en vacances cet été ?,reformulee,6.0,A+ — structure et contexte + filtre
+Q18,"L'annonce et le bail indiquaient 22 m², mais j'ai mesuré seulement 18 m². Puis-je payer moins cher ?",reformulee,1.0,A+ — structure et contexte + filtre
+Q19,Est-ce obligatoire d'avoir une assurance habitation quand on est locataire ?,proche,1.0,A+ — structure et contexte + filtre
+Q20,Qui paie quand l'état des lieux doit être fait par un commissaire de justice ?,proche,1.0,A+ — structure et contexte + filtre
+Q21,L'agence me demande des frais de dossier très élevés. Qu'ai-je le droit de payer ?,reformulee,2.0,A+ — structure et contexte + filtre
+Q22,Il y a des moisissures partout et les fenêtres ne ferment pas. Le propriétaire est-il obligé de faire quelque chose ?,reformulee,2.0,A+ — structure et contexte + filtre
+Q23,Le propriétaire doit-il me donner une quittance de loyer gratuitement ?,proche,1.0,A+ — structure et contexte + filtre
+Q24,L'entretien de l'ascenseur peut-il être ajouté à mes charges ?,proche,1.0,A+ — structure et contexte + filtre
+Q25,Le propriétaire peut-il me refacturer la taxe sur les poubelles ?,reformulee,1.0,A+ — structure et contexte + filtre
+Q26,Mon robinet fuit à cause d'un joint usé. C'est à moi ou au propriétaire de le réparer ?,reformulee,1.0,A+ — structure et contexte + filtre
+Q27,J'ai cassé une vitre de la fenêtre de ma chambre. Qui doit payer le remplacement ?,reformulee,1.0,A+ — structure et contexte + filtre
+Q28,J'ai perdu les clés de l'appartement. Est-ce que c'est à moi de payer de nouvelles clés ?,reformulee,2.0,A+ — structure et contexte + filtre
+Q29,Mon bail meublé contient une clause qui dispense le propriétaire de fournir le chauffage et l'eau chaude. Est-ce abusif ?,proche,1.0,A+ — structure et contexte + filtre
+Q30,Le bail m'impose de faire ramoner la cheminée trois fois par an. Est-ce que le propriétaire peut exiger ça ?,reformulee,1.0,A+ — structure et contexte + filtre

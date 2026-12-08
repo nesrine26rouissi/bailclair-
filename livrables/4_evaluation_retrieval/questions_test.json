@@ -1,0 +1,228 @@
+{
+  "description": "Jeu de questions test pour évaluer la récupération (retrieval) du RAG — Analyseur de contrats de bail",
+  "version": "v1",
+  "date": "2026-10-25",
+  "utilisation": "Pour chaque question, un retrieval est réussi (Hit@k) si au moins un des chunks récupérés provient d'un des articles listés dans 'reponses_attendues'. Le champ 'source' correspond au champ 'source' des fichiers JSON du corpus ; 'article' correspond à 'numero_article'.",
+  "legende_formulation": {
+    "proche": "la question reprend en partie le vocabulaire du texte de loi",
+    "reformulee": "la question utilise des mots du quotidien différents du texte (test plus difficile pour les embeddings)"
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "Le propriétaire peut-il m'obliger à payer le loyer par prélèvement automatique ?",
+      "theme": "clauses interdites",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 4", "precision": "point c)"}]
+    },
+    {
+      "id": "Q02",
+      "question": "Mon bail dit que je n'ai pas le droit de faire dormir mon copain chez moi le week-end, c'est légal ?",
+      "theme": "clauses interdites",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 4", "precision": "point n)"}]
+    },
+    {
+      "id": "Q03",
+      "question": "Le bailleur peut-il me faire payer une amende si je ne respecte pas le règlement de l'immeuble ?",
+      "theme": "clauses interdites",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 4", "precision": "point i)"}]
+    },
+    {
+      "id": "Q04",
+      "question": "Mon contrat m'oblige à prendre mon assurance habitation chez l'assureur choisi par le propriétaire. Est-ce autorisé ?",
+      "theme": "clauses interdites",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 4", "precision": "point b)"}]
+    },
+    {
+      "id": "Q05",
+      "question": "Le propriétaire veut vendre et exige que je laisse visiter l'appartement trois heures par jour en semaine. Suis-je obligé ?",
+      "theme": "clauses interdites",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 4", "precision": "point a)"}]
+    },
+    {
+      "id": "Q06",
+      "question": "On me facture des frais à chaque fois que le propriétaire m'envoie une lettre de relance. Est-ce normal ?",
+      "theme": "clauses interdites",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 4", "precision": "point p)"}]
+    },
+    {
+      "id": "Q07",
+      "question": "Quel est le montant maximum du dépôt de garantie pour un logement vide ?",
+      "theme": "dépôt de garantie",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 22", "precision": "1er alinéa : un mois de loyer hors charges"}]
+    },
+    {
+      "id": "Q08",
+      "question": "Combien le propriétaire peut-il me demander de caution pour un studio meublé ?",
+      "theme": "dépôt de garantie",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 25-6", "precision": "deux mois de loyer hors charges"}]
+    },
+    {
+      "id": "Q09",
+      "question": "Avec un bail mobilité, le bailleur peut-il exiger un dépôt de garantie ?",
+      "theme": "dépôt de garantie",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 25-17", "precision": "aucun dépôt de garantie"}]
+    },
+    {
+      "id": "Q10",
+      "question": "Dans quel délai le propriétaire doit-il me rendre le dépôt de garantie si l'état des lieux de sortie est identique à celui d'entrée ?",
+      "theme": "dépôt de garantie",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 22", "precision": "un mois après la remise des clés"}]
+    },
+    {
+      "id": "Q11",
+      "question": "J'ai rendu les clés il y a trois mois et je n'ai toujours pas récupéré ma caution. Qu'est-ce que je peux réclamer ?",
+      "theme": "dépôt de garantie",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 22", "precision": "majoration de 10 % du loyer mensuel par mois de retard"}]
+    },
+    {
+      "id": "Q12",
+      "question": "Quel préavis dois-je respecter pour quitter un logement meublé ?",
+      "theme": "congé / préavis",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 25-8", "precision": "un mois"}]
+    },
+    {
+      "id": "Q13",
+      "question": "Je viens de trouver mon premier emploi dans une autre ville. Combien de temps à l'avance dois-je prévenir pour partir de mon appartement non meublé ?",
+      "theme": "congé / préavis",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 15", "precision": "préavis réduit à un mois (premier emploi)"}]
+    },
+    {
+      "id": "Q14",
+      "question": "Le propriétaire veut récupérer son appartement vide pour y loger son fils. Combien de temps avant doit-il me prévenir ?",
+      "theme": "congé / préavis",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 15", "precision": "six mois, congé pour reprise motivé"}]
+    },
+    {
+      "id": "Q15",
+      "question": "Je suis étudiant : quelle est la durée minimale d'un bail meublé ?",
+      "theme": "durée du bail",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 25-7", "precision": "neuf mois, sans reconduction tacite"}]
+    },
+    {
+      "id": "Q16",
+      "question": "Quelle est la durée minimale d'un bail pour un logement vide loué par un particulier ?",
+      "theme": "durée du bail",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 10", "precision": "trois ans"}]
+    },
+    {
+      "id": "Q17",
+      "question": "Est-ce que je peux louer ma chambre sur Airbnb pendant que je pars en vacances cet été ?",
+      "theme": "sous-location",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 8", "precision": "sous-location interdite sans accord écrit du bailleur"}]
+    },
+    {
+      "id": "Q18",
+      "question": "L'annonce et le bail indiquaient 22 m², mais j'ai mesuré seulement 18 m². Puis-je payer moins cher ?",
+      "theme": "surface / loyer",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 3-1", "precision": "diminution du loyer si écart de plus d'un vingtième"}]
+    },
+    {
+      "id": "Q19",
+      "question": "Est-ce obligatoire d'avoir une assurance habitation quand on est locataire ?",
+      "theme": "obligations du locataire",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 7", "precision": "point g)"}]
+    },
+    {
+      "id": "Q20",
+      "question": "Qui paie quand l'état des lieux doit être fait par un commissaire de justice ?",
+      "theme": "état des lieux",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 3-2", "precision": "frais partagés par moitié"}]
+    },
+    {
+      "id": "Q21",
+      "question": "L'agence me demande des frais de dossier très élevés. Qu'ai-je le droit de payer ?",
+      "theme": "frais d'agence",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 5", "precision": "honoraires partagés et plafonnés"}]
+    },
+    {
+      "id": "Q22",
+      "question": "Il y a des moisissures partout et les fenêtres ne ferment pas. Le propriétaire est-il obligé de faire quelque chose ?",
+      "theme": "décence du logement",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 6", "precision": "obligation de délivrer un logement décent"}]
+    },
+    {
+      "id": "Q23",
+      "question": "Le propriétaire doit-il me donner une quittance de loyer gratuitement ?",
+      "theme": "quittance",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Loi 89-462", "article": "Article 21", "precision": "quittance gratuite sur demande"}]
+    },
+    {
+      "id": "Q24",
+      "question": "L'entretien de l'ascenseur peut-il être ajouté à mes charges ?",
+      "theme": "charges récupérables",
+      "formulation": "proche",
+      "reponses_attendues": [{"source": "Décret 87-713", "article": "Annexe", "precision": "I. Ascenseurs et monte-charge"}]
+    },
+    {
+      "id": "Q25",
+      "question": "Le propriétaire peut-il me refacturer la taxe sur les poubelles ?",
+      "theme": "charges récupérables",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Décret 87-713", "article": "Annexe", "precision": "VIII. Impositions : taxe d'enlèvement des ordures ménagères"}]
+    },
+    {
+      "id": "Q26",
+      "question": "Mon robinet fuit à cause d'un joint usé. C'est à moi ou au propriétaire de le réparer ?",
+      "theme": "réparations locatives",
+      "formulation": "reformulee",
+      "reponses_attendues": [
+        {"source": "Décret 87-712", "article": "Annexe", "precision": "IV. Plomberie : remplacement des joints"},
+        {"source": "Loi 89-462", "article": "Article 7", "precision": "point d) : menues réparations à la charge du locataire"}
+      ]
+    },
+    {
+      "id": "Q27",
+      "question": "J'ai cassé une vitre de la fenêtre de ma chambre. Qui doit payer le remplacement ?",
+      "theme": "réparations locatives",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Décret 87-712", "article": "Annexe", "precision": "II. b) Vitrages : remplacement des vitres détériorées"}]
+    },
+    {
+      "id": "Q28",
+      "question": "J'ai perdu les clés de l'appartement. Est-ce que c'est à moi de payer de nouvelles clés ?",
+      "theme": "réparations locatives",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "Décret 87-712", "article": "Annexe", "precision": "II. d) Serrures : remplacement des clés égarées"}]
+    },
+    {
+      "id": "Q29",
+      "question": "Mon bail meublé contient une clause qui dispense le propriétaire de fournir le chauffage et l'eau chaude. Est-ce abusif ?",
+      "theme": "clauses abusives (CCA)",
+      "formulation": "proche",
+      "reponses_attendues": [
+        {"source": "CCA", "article": "Recommandation n° 13-01", "precision": "clause dispensant le bailleur de fournir chauffage et eau chaude"},
+        {"source": "Loi 89-462", "article": "Article 6", "precision": "logement décent"}
+      ]
+    },
+    {
+      "id": "Q30",
+      "question": "Le bail m'impose de faire ramoner la cheminée trois fois par an. Est-ce que le propriétaire peut exiger ça ?",
+      "theme": "clauses abusives (CCA)",
+      "formulation": "reformulee",
+      "reponses_attendues": [{"source": "CCA", "article": "Recommandation n° 00-01", "precision": "ramonage exigé plusieurs fois par an sans motif légitime"}]
+    }
+  ]
+}
